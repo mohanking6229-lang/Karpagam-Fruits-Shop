@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit & Nut Shop</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* BASIC RESET */
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #fff8f0;
+      margin: 0;
+      text-align: center;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to right, #ff8a00, #e52e71);
+      color: white;
+      padding: 10px 20px;
+      font-size: 20px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .logo { display:flex; align-items:center; gap:10px; }
+    .logo img { width:42px; height:42px; border-radius:50%; }
+
+    nav button {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      margin: 2px 5px;
+    }
+    nav button:hover { background: rgba(255,255,255,0.16); }
+
+    /* MAIN */
+    .align-items {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin: 40px 12px;
+    }
+    .align img {
+      max-height: 260px;
+      width: auto;
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    /* CARDS */
+    section { display:flex; justify-content:center; flex-wrap:wrap; gap:20px; }
+    .frd {
+      width: 250px;
+      min-height: 260px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff8a00, #e52e71);
+      color: white;
+      padding: 12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.12);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+    }
+    .frd img {
+      width: 200px;
+      height: 150px;
+      border-radius: 10px;
+      object-fit:cover;
+      cursor: pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,0.12);
+    }
+    .frd p { margin:0; font-size:16px; }
+    .priceTag { font-weight:700; }
+
+    /* FOOTER */
+    .footer {
+      background: #000000cc;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+      margin-top: 40px;
+    }
+
+    /* MODALS - hidden by default */
+    .modal, .modal1 {
+      display:none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      z-index: 2000;
+      border-radius: 14px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      padding: 18px;
+      background: #fff;
+      max-width: 92%;
+    }
+    .modal1 { width: 92%; max-width:1080px; }
+    .modal { width: 360px; max-width:90%; height: auto; }
+
+    .modal h2 { margin-top:0; color:#333; }
+    .closeBtnModal {
+      position:absolute; top:10px; right:10px;
+      background:#e52e71; color:#fff; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"] {
+      width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #ddd;
+    }
+    button.qrbtn { background:#ff7b00; color:#fff; padding:10px; border:none; border-radius:8px; width:100%; cursor:pointer; }
+
+    /* PAYMENT specific */
+    #payment { width:420px; max-width:92%; text-align:left; }
+    .pay-container { display:flex; gap:16px; align-items:center; }
+    .pay-img img { width:140px; height:140px; border-radius:12px; object-fit:cover; border:3px solid #ff8a00; }
+    .pay-details { flex:1; }
+
+    /* FLIP CARD (auth) */
+    .flip-card { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .6s; }
+    .flip-card.flip { transform:rotateY(180deg); }
+    .card-face { position:absolute; width:100%; backface-visibility:hidden; left:0; top:0; }
+    .card-face.front { transform:rotateY(180deg); }
+
+    /* MOBILE MENU - full screen */
+    .menu-icon { display:none; font-size:34px; cursor:pointer; user-select:none; color:#fff; }
+    .mobile-menu {
+      position:fixed; top:0; right:0; height:100vh; width:100%;
+      background: rgba(0,0,0,0.9); backdrop-filter: blur(8px);
+      transform: translateX(100%); transition: transform .35s ease; z-index:1500; padding:48px 24px;
+      display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:flex-start;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu button { width:88%; padding:14px; font-size:20px; border-radius:12px; border:none; background:linear-gradient(45deg,#ff8a00,#e52e71); color:#fff; }
+
+    /* FLOATING BUTTONS */
+    .float-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 16px;
+      z-index: 1600;
+      display: flex;
+      flex-direction: column;
+      gap:12px;
+    }
+    .float-btn a {
+      width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(45deg,#ff8a00,#e52e71); color:#fff; text-decoration:none; font-size:22px; box-shadow:0 8px 22px rgba(0,0,0,0.18);
+    }
+
+    #profileImg { border-radius:50%; border:4px solid #e52e71; cursor:pointer; width:200px; height:200px; object-fit:cover; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { display:none; }
+      .menu-icon { display:block; }
+      .align-items { margin-top:20px; padding:12px 6px; }
+      .frd { width:160px; }
+      .frd img { width:120px; height:90px; }
+      .pay-container { flex-direction:column; align-items:center; }
+      #payment { width:95%; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo" style="cursor:default;">
+      <img src="https://i.imgur.com/8Km9tLL.png" alt="logo"/>
+      <div>Online Fruit & Nut Shop</div>
+    </div>
+
+    <!-- Mobile Icon -->
+    <div style="display:flex; gap:10px; align-items:center;">
+      <div class="menu-icon" onclick="toggleMenu()">≡</div>
+      <nav>
+        <button onclick="openModal('home')">Home</button>
+        <button onclick="openModal('fruit')">Fruit</button>
+        <button onclick="openModal('nuts')">Nuts</button>
+        <button onclick="openModal('auth')">Login / Signup</button>
+        <button onclick="openModal('profile')">Profile</button>
+        <button onclick="openModal('contact')">Contact</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <button onclick="closeMenu()">Close ✖</button>
+    <button onclick="closeMenu(); openModal('fruit')">Fruit</button>
+    <button onclick="closeMenu(); openModal('nuts')">Nuts</button>
+    <button onclick="closeMenu(); openModal('auth')">Login / Signup</button>
+    <button onclick="closeMenu(); openModal('profile')">Profile</button>
+    <button onclick="closeMenu(); openModal('contact')">Contact</button>
+  </div>
+
+  <!-- HOME content (we keep an anchor modal id for 'home' open but not used as modal) -->
+  <div id="home" style="display:block;">
+    <div class="align-items">
+      <div class="align"><img src="download.png" alt="Fresh Fruit Basket" /></div>
+      <div class="align" style="max-width:700px; text-align:left;">
+        <h2 style="margin:0 0 8px 0;">Welcome to Our Online Fruit & Nut Store 🍇</h2>
+        <p style="font-size:16px; color:#444; line-height:1.6;">
+          Discover a world of freshness and flavor with <strong>Online Fruit Shopping</strong>! Enjoy quick delivery, quality assurance, and the convenience of shopping from your home.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRUITS modal -->
+  <div id="fruit" class="modal1" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('fruit')">×</button>
+    <h2>Fruits 🍓</h2>
+    <section>
+      <div class="frd">
+        <img src="1.jpg" onclick="openPayment('Apple',200,this)" />
+        <p>Apple</p><p class="priceTag">₹200 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="2.png" onclick="openPayment('Strawberry',250,this)" />
+        <p>Strawberry</p><p class="priceTag">₹250 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="3.png" onclick="openPayment('Grapes',300,this)" />
+        <p>Grapes</p><p class="priceTag">₹300 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="4.png" onclick="openPayment('Pineapple',350,this)" />
+        <p>Pineapple</p><p class="priceTag">₹350 / kg</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- NUTS modal -->
+  <div id="nuts" class="modal1" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('nuts')">×</button>
+    <h2>Nuts 🥜</h2>
+    <section>
+      <div class="frd">
+        <img src="6.webp" onclick="openPayment('Almond',200,this)" />
+        <p>Almond</p><p class="priceTag">₹200 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="7.jpg" onclick="openPayment('Cashew',250,this)" />
+        <p>Cashew</p><p class="priceTag">₹250 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="8.jpg" onclick="openPayment('Walnut',300,this)" />
+        <p>Walnut</p><p class="priceTag">₹300 / kg</p>
+      </div>
+      <div class="frd">
+        <img src="9.jpg" onclick="openPayment('Pistachio',350,this)" />
+        <p>Pistachio</p><p class="priceTag">₹350 / kg</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- AUTH modal -->
+  <div id="auth" class="modal" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('auth')">×</button>
+    <div class="flip-card" id="flipCard">
+      <div class="card-face back" style="padding:10px;">
+        <h2>Login 🔐</h2>
+        <input type="text" placeholder="Username or Email" id="loginUser" />
+        <input type="password" placeholder="Password" id="loginPass" />
+        <button class="qrbtn" onclick="loginUser()">Login</button>
+        <p style="font-size:13px; margin-top:8px;">Don’t have an account? <span class="toggle-link" onclick="flipCard()">Signup</span></p>
+      </div>
+      <div class="card-face front" style="padding:10px;">
+        <h2>Signup ✍️</h2>
+        <input type="text" id="su_name" placeholder="Enter Name" />
+        <input type="email" id="su_email" placeholder="Enter Email" />
+        <input type="password" id="su_pass" placeholder="Enter Password" />
+        <button class="qrbtn" onclick="signupUser()">Create Account</button>
+        <p style="font-size:13px; margin-top:8px;">Already have an account? <span class="toggle-link" onclick="flipCard()">Login</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE modal -->
+  <div id="profile" class="modal" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('profile')">×</button>
+    <h2>Profile 👤</h2>
+
+    <img src="https://cdn-icons-png.flaticon.com/512/219/219983.png"
+         id="profileImg"
+         alt="Profile"
+         onclick="chooseProfileImage()" />
+
+    <input type="file" id="imgPicker" accept="image/*" style="display:none" onchange="saveProfileImage(event)" />
+
+    <h3 id="pName">Name: -</h3>
+    <p id="pEmail">Email: -</p>
+
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:12px;">
+      <button onclick="logoutUser()" style="background:#e52e71; color:#fff; padding:8px 16px; border:none; border-radius:8px; cursor:pointer;">Logout</button>
+      <button onclick="closeModal('profile')" style="background:#ff7b00; color:#fff; padding:8px 16px; border:none; border-radius:8px; cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+  <!-- CONTACT modal -->
+  <div id="contact" class="modal" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('contact')">×</button>
+    <h2>Contact 📞</h2>
+    <p><strong>Name:</strong> Mohan</p>
+    <p><strong>Email:</strong> <a href="mailto:mohank06362@gmail.com">mohank06362@gmail.com</a></p>
+    <p><strong>Phone:</strong> <a href="tel:9597043905">9597043905</a></p>
+    <p><strong>Address:</strong> 261/1A3 Muniasamy Naker, Sivakasi</p>
+  </div>
+
+  <!-- PAYMENT modal -->
+  <div id="payment" class="modal" aria-hidden="true">
+    <button class="closeBtnModal" onclick="closeModal('payment')">×</button>
+    <h2>Payment 💳</h2>
+    <div class="pay-container">
+      <div class="pay-img"><img id="payImg" src="" alt="Item Image" /></div>
+      <div class="pay-details">
+        <p id="payUser"></p>
+        <p id="payItem"></p>
+        <label for="kgRange"><strong>Select Weight:</strong> <span id="kgValue">1</span> kg</label><br/>
+        <input type="range" id="kgRange" min="1" max="5" value="1" style="width:100%; margin-top:6px;" oninput="updateAmount()" />
+        <p id="payPrice" style="font-weight:700; margin-top:6px;"></p>
+        <div id="qrcode" style="margin-top:12px;"></div>
+        <p style="font-size:13px;color:#555; margin-top:8px;"><strong>UPI:</strong> 9597043905@u</p>
+        <p style="font-size:12px;color:#666;">Scan & Pay — Mohan Fruit & Nut Shop</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING BUTTONS -->
+  <div class="float-btn">
+    <a href="#" onclick="openModal('payment'); return false;" title="Cart">🛒</a>
+    <a href="https://wa.me/9597043905" target="_blank" title="WhatsApp">💬</a>
+    <a href="tel:9597043905" title="Call">📞</a>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2025 Online Fruit Shopping. All rights reserved.</p>
+  </footer>
+
+<script>
+/* ---------- State ---------- */
+let user = { name: "", email: "", password: "" };
+let selectedItem = "";
+let basePrice = 0;
+
+/* ---------- Modal controls ---------- */
+function openModal(id) {
+  // close mobile menu if open
+  closeMenu();
+  // hide all modals first
+  document.querySelectorAll('.modal, .modal1').forEach(m => m.style.display = 'none');
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'block';
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+/* ---------- Mobile menu ---------- */
+function toggleMenu() {
+  document.getElementById("mobileMenu").classList.add("open");
+}
+function closeMenu() {
+  document.getElementById("mobileMenu").classList.remove("open");
+}
+
+/* ---------- Auth ---------- */
+function flipCard() {
+  document.getElementById("flipCard").classList.toggle("flip");
+}
+function signupUser() {
+  let n = document.getElementById("su_name").value.trim();
+  let e = document.getElementById("su_email").value.trim();
+  let p = document.getElementById("su_pass").value.trim();
+  if (!n || !e || !p) return alert("Please fill all fields!");
+  localStorage.setItem("user", JSON.stringify({ name: n, email: e, password: p }));
+  alert("Signup Successful! You can now login.");
+  flipCard();
+}
+function loginUser() {
+  let n = document.getElementById("loginUser").value.trim();
+  let p = document.getElementById("loginPass").value.trim();
+  let u = JSON.parse(localStorage.getItem("user") || "{}");
+  if ((u.name === n || u.email === n) && u.password === p) {
+    alert("Login Successful!");
+    user = u;
+    document.getElementById("pName").innerText = "Name: " + u.name;
+    document.getElementById("pEmail").innerText = "Email: " + u.email;
+    // show saved profile image if exists
+    const savedImg = localStorage.getItem("profileImage");
+    if (savedImg) document.getElementById("profileImg").src = savedImg;
+    closeModal('auth');
+    openModal('profile');
+  } else {
+    alert("Invalid Login Details!");
+  }
+}
+
+/* ---------- Payment ---------- */
+function openPayment(item, price, imgEl) {
+  // require login
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  if (!storedUser.name) {
+    alert("Please login first!");
+    openModal('auth');
+    return;
+  }
+  selectedItem = item;
+  basePrice = price;
+  document.getElementById("payUser").innerHTML = `<strong>User:</strong> ${storedUser.name}`;
+  document.getElementById("payItem").innerHTML = `<strong>Item:</strong> ${item}`;
+  document.getElementById("payImg").src = imgEl.src || imgEl.currentSrc || '';
+  document.getElementById("kgRange").value = 1;
+  document.getElementById("kgValue").innerText = 1;
+  updateAmount();
+  openModal('payment');
+}
+function updateAmount() {
+  const kg = Number(document.getElementById("kgRange").value);
+  document.getElementById("kgValue").innerText = kg;
+  const total = basePrice * kg;
+  document.getElementById("payPrice").innerHTML = `<strong>Total Price:</strong> ₹${total}`;
+  // generate UPI qr
+  document.getElementById("qrcode").innerHTML = "";
+  const upiID = "karuppasamyttl1978@gmail.com";
+  const upiText = `upi://pay?pa=${upiID}&pn=K.Mohan&am=${total}`;
+  try {
+    new QRCode(document.getElementById("qrcode"), { text: upiText, width: 180, height: 180 });
+  } catch(e) {
+    console.error(e);
+  }
+
+  // Optional: send order data to server
+  fetch("store.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `name=${encodeURIComponent(user.name)}&email=${encodeURIComponent(user.email)}&fruit=${encodeURIComponent(selectedItem)}&amount=${encodeURIComponent(total)}`
+  }).then(res => res.text()).then(d => console.log('Server:', d)).catch(e=>console.warn(e));
+}
+
+/* ---------- Profile image upload ---------- */
+function chooseProfileImage() {
+  document.getElementById("imgPicker").click();
+}
+function saveProfileImage(event) {
+  let file = event.target.files[0];
+  if (!file) return;
+  let reader = new FileReader();
+  reader.onload = function (e) {
+    let imgUrl = e.target.result;
+    document.getElementById("profileImg").src = imgUrl;
+    localStorage.setItem("profileImage", imgUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- Logout ---------- */
+function logoutUser() {
+  localStorage.removeItem("user");
+  // keep profileImage? We'll clear it to default as requested
+  localStorage.removeItem("profileImage");
+  user = { name: "", email: "", password: "" };
+  document.getElementById("pName").innerText = "Name: -";
+  document.getElementById("pEmail").innerText = "Email: -";
+  document.getElementById("profileImg").src = "https://cdn-icons-png.flaticon.com/512/219/219983.png";
+  alert("Logged out successfully!");
+  closeModal('profile');
+}
+
+/* ---------- Load saved state ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  const savedImg = localStorage.getItem("profileImage");
+  if (savedImg) document.getElementById("profileImg").src = savedImg;
+  const u = JSON.parse(localStorage.getItem("user") || "{}");
+  if (u.name) {
+    user = u;
+    document.getElementById("pName").innerText = "Name: " + u.name;
+    document.getElementById("pEmail").innerText = "Email: " + u.email;
+  }
+});
+</script>
+</body>
+</html>
